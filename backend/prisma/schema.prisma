@@ -1,0 +1,68 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Store {
+  id         String   @id @default(uuid())
+  name       String
+  code       String   @unique
+  address    String?
+  city       String?
+  state      String?
+  postal_code String?
+  country    String?
+  phone      String?
+  manager    String?
+  email      String?
+  timezone   String?  
+  devices    Device[]
+  tickets    Ticket[]
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+}
+
+model Device {
+  id          String   @id @default(uuid())
+  store       Store    @relation(fields: [storeId], references: [id])
+  storeId     String
+  name        String
+  type        String
+  model       String?
+  serial      String?
+  status      String   @default("offline")
+  lastSeen    DateTime?
+  metadata    Json?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model Ticket {
+  id          String   @id @default(uuid())
+  store       Store    @relation(fields: [storeId], references: [id])
+  storeId     String
+  device       Device?  @relation(fields: [deviceId], references: [id])
+  deviceId    String?
+  title       String
+  description String?
+  priority    String   @default("medium")
+  status      String   @default("open")
+  createdBy   String?
+  assignedTo  String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model User {
+  id          String   @id @default(uuid())
+  name        String
+  email       String   @unique
+  password    String
+  role        String   @default("viewer")
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
